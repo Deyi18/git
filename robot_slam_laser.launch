@@ -1,0 +1,34 @@
+<launch>
+  <!-- Arguments -->
+  <arg name="slam_methods" default="cartographer" doc="slam type [gmapping, hector, karto, cartographer]"/>
+  <arg name="open_rviz" default="true"/>
+  <arg name="planner"  default="" doc="opt: dwa, teb"/>
+  
+  <!-- <node pkg="tf" type="static_transform_publisher" name="base_to_laser" args="0.05 0 0.0 3.14159 0 0 base_link base_laser 100" /> -->
+
+  <!-- robot with lidar -->
+  <include file="$(find agrc_navigation)/launch/robot_lidar.launch"/>
+
+  <!-- SLAM: Gmapping, Cartographer, Hector, Karto -->
+  <include file="$(find agrc_navigation)/launch/$(arg slam_methods).launch">
+
+  </include>
+  <!-- move_base -->
+  <group unless="$(eval planner == '')">
+    <include file="$(find agrc_navigation)/launch/move_base.launch" unless="$(eval planner == '')">
+        <arg name="planner"            value="$(arg planner)"/>
+		<remap from="/scan" to="/scan_filtered" />
+    </include>
+  </group>
+  <!-- ekf_localization_node -->
+  <node name="ekf_se" pkg="robot_localization" type="ekf_localization_node" clear_params="true">
+    <rosparam command="load" file="$(find agrc_navigation)/param/ekf_params.yaml"/>
+  </node>
+
+  <!-- rviz -->
+  <group if="$(arg open_rviz)"> 
+    <node pkg="rviz" type="rviz" name="rviz" required="true"
+          args="-d $(find agrc_navigation)/rviz/slam.rviz"/>
+  </group>
+  
+</launch>
