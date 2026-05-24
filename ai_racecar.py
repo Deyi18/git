@@ -247,10 +247,10 @@ class BaseControl:
         self.trans_x = data.linear.x  # *6
         self.trans_y = data.linear.y
         self.rotat_z = data.angular.z
-        if self.trans_x < 0.1 and self.trans_x > 0:
-            self.trans_x = 0.1
-        if self.trans_x > -0.1 and self.trans_x < 0:
-            self.trans_x = -0.1
+        # if self.trans_x < 0.1 and self.trans_x > 0:
+        #     self.trans_x = 0.1
+        # if self.trans_x > -0.1 and self.trans_x < 0:
+        #     self.trans_x = -0.1
         if self.is_send_anger == 'true':
             steering = data.angular.z
         else:
@@ -299,7 +299,9 @@ class BaseControl:
 
         feedback_vel_msg = Twist()
         feedback_vel_msg.linear.x = float(ctypes.c_int16(self.Vx).value / 1000.0)
+        feedback_vel_msg.angular.z = float(ctypes.c_int16(self.Vyaw).value / 1000.0)
         self.feedback_vel_pub.publish(feedback_vel_msg)
+
 
         # RPi_msg = BatteryState()
         # RPi_msg.current = float(self.Raspi_info.getCPUtemperature())
