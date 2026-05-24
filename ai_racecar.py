@@ -252,9 +252,9 @@ class BaseControl:
         # if self.trans_x > -0.1 and self.trans_x < 0:
         #     self.trans_x = -0.1
         # # Differential drive in-place rotation fix: inject min trans_x when rotating in place
-        if abs(self.trans_x) < 0.05 and abs(self.rotat_z) > 0.01:
-            self.trans_x = 0.05
-            steering = self.rotat_z
+        if abs(self.trans_x) < 0.15 and abs(self.rotat_z) > 0.01:
+            self.trans_x = 0.1
+            steering = self.rotat_z * 3.0
         elif self.is_send_anger == 'true':
             steering = data.angular.z
         else:
