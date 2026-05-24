@@ -251,10 +251,15 @@ class BaseControl:
         #     self.trans_x = 0.1
         # if self.trans_x > -0.1 and self.trans_x < 0:
         #     self.trans_x = -0.1
-        if self.is_send_anger == 'true':
+        # # Differential drive in-place rotation fix: inject min trans_x when rotating in place
+        if abs(self.trans_x) < 0.05 and abs(self.rotat_z) > 0.01:
+            self.trans_x = 0.05
+            steering = self.rotat_z
+        elif self.is_send_anger == 'true':
             steering = data.angular.z
         else:
             steering = self.convert_trans_rot_vel_to_steering_angle(self.trans_x, self.rotat_z, self.wheelbase)
+
 
         # if self.trans_x != 0 or self.rotat_z != 0 :
         #    rospy.loginfo('[base control]->Send cmd_val to car: Vx=%s,Steering=%s',self.trans_x,steering)
