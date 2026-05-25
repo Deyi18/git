@@ -339,8 +339,8 @@ class BaseControl:
     
 
     def watchdogCB(self, event):
-        """Timer watchdog: force stop motor if no cmd_vel received for 0.5s."""
-        if (rospy.Time.now() - self.last_cmd_vel_time).to_sec() > 0.5:
+        """Timer watchdog: force stop motor if no cmd_vel received for 0.15s."""
+        if (rospy.Time.now() - self.last_cmd_vel_time).to_sec() > 0.15:
             if not self.motor_stopped:
                 self.motor_stopped = True
                 self.trans_x = 0.0
