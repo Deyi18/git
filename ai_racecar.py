@@ -140,7 +140,7 @@ class BaseControl:
 
         self.in_place_rot_start = None
         self.IN_PLACE_ROT_TIMEOUT = 2.0
-        
+
         self.last_cmd_vel_time = rospy.Time.now()
         self.motor_stopped = False
         self.cmd_vel_watchdog = rospy.Timer(rospy.Duration(0.2), self.watchdogCB)
@@ -289,6 +289,7 @@ class BaseControl:
         #    rospy.loginfo('[base control]->car current vel: Vx=%s',float(ctypes.c_int16(self.Vx).value/1000.0))
         #    rospy.loginfo('[base control]->car info:motor pwm=%s,Steering=%s',ctypes.c_int16(self.motor_pwm).value,self.steering_angle_back)
         self.last_cmd_vel_time = rospy.Time.now()
+        self.motor_stopped = False
 
         outputdata = [0x5a, 0x12, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                       0x00, 0x00]
