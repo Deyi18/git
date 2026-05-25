@@ -270,7 +270,6 @@ class BaseControl:
             self.in_place_rot_start = None
             steering = data.angular.z
         else:
-
             self.in_place_rot_start = None
             steering = self.convert_trans_rot_vel_to_steering_angle(self.trans_x, self.rotat_z, self.wheelbase)
 
@@ -288,11 +287,14 @@ class BaseControl:
         #     self.in_place_rot_start = None
         #     steering = self.convert_trans_rot_vel_to_steering_angle(self.trans_x, self.rotat_z, self.wheelbase)
 
-        if abs(self.trans_x) < 0.02:
+        if abs(self.trans_x) < 0.05:
             self.trans_x = 0.0
             
-        if abs(steering) < 0.02:
+        if abs(steering) < 0.05:
             steering = 0.0
+            
+        if abs(self.rotat_z) < 0.05:
+            self.rotat_z = 0.0
         # if self.trans_x != 0 or self.rotat_z != 0 :
         #    rospy.loginfo('[base control]->Send cmd_val to car: Vx=%s,Steering=%s',self.trans_x,steering)
         #    rospy.loginfo('[base control]->car current vel: Vx=%s',float(ctypes.c_int16(self.Vx).value/1000.0))
