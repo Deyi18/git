@@ -266,6 +266,7 @@ class BaseControl:
         self.rotat_z = data.angular.z
 
         steering = 0.0
+        MIN_MOTOR_OMEGA = 1.0 # rad/s, below which we consider the robot to be effectively stationary
         if self.is_send_anger == 'true':
             self.in_place_rot_start = None
             steering = data.angular.z
@@ -286,7 +287,7 @@ class BaseControl:
         # else:
         #     self.in_place_rot_start = None
         #     steering = self.convert_trans_rot_vel_to_steering_angle(self.trans_x, self.rotat_z, self.wheelbase)
-
+        rospy.loginfo("DEBUG: Recv vx=%.3f, wz=%.3f | Steer=%.3f", data.linear.x, data.angular.z, steering)
         if abs(self.trans_x) < 0.05:
             self.trans_x = 0.0
             
@@ -350,8 +351,8 @@ class BaseControl:
     
 
     def watchdogCB(self, event):
-        """Timer watchdog: force stop motor if no cmd_vel received for 0.08s."""
-        if (rospy.Time.now() - self.last_cmd_vel_time).to_sec() > 0.08:
+        """Timer watchdog: force stop motor if no cmd_vel received for 0.15s."""
+        if (rospy.Time.now() - self.last_cmd_vel_time).to_sec() > 0.15:
             if not self.motor_stopped:
                 self.motor_stopped = True
                 self.trans_x = 0.0
