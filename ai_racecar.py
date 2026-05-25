@@ -338,46 +338,46 @@ class BaseControl:
         # self.RPi_pub.publish(RPi_msg)          
     
 
-        def watchdogCB(self, event):
-            """Timer watchdog: force stop motor if no cmd_vel received for 0.5s."""
-            if (rospy.Time.now() - self.last_cmd_vel_time).to_sec() > 0.5:
-                if not self.motor_stopped:
-                    self.motor_stopped = True
-                    self.trans_x = 0.0
-                    self.trans_y = 0.0
-                    self.rotat_z = 0.0
-                    self.in_place_rot_start = None
-                    # Use exact same sending logic as cmdCB, but with zero values
-                    output = chr(0x5a) + chr(18) + chr(0x01) + chr(0x01) + \
-                            chr(0) + chr(0) + \
-                            chr(0) + chr(0) + \
-                            chr(0) + chr(0) + \
-                            chr((int(self.kp * 10.0) >> 8) & 0xff) + chr(int(self.kp * 10.0) & 0xff) + \
-                            chr((int(self.ki * 10.0) >> 8) & 0xff) + chr(int(self.ki * 10.0) & 0xff) + \
-                            chr((int(self.kd * 10.0) >> 8) & 0xff) + chr(int(self.kd * 10.0) & 0xff) + \
-                            chr(0x00)
-                    outputdata = [0x5a, 0x12, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0d]
-                    outputdata[10] = (int(self.kp * 10.0) >> 8) & 0xff
-                    outputdata[11] = int(self.kp * 10.0) & 0xff
-                    outputdata[12] = (int(self.ki * 10.0) >> 8) & 0xff
-                    outputdata[13] = int(self.ki * 10.0) & 0xff
-                    outputdata[14] = (int(self.kd * 10.0) >> 8) & 0xff
-                    outputdata[15] = int(self.kd * 10.0) & 0xff
-                    crc_8 = self.crc_byte(outputdata, len(outputdata) - 1)
-                    output += chr(crc_8)
-                    while self.serialIDLE_flag:
-                        time.sleep(0.01)
-                    self.serialIDLE_flag = 4
-                    try:
-                        while self.serial.out_waiting:
-                            pass
-                        self.serial.write(output)
-                    except:
-                        rospy.logerr('[watchdog] Stop command send failed')
-                    self.serialIDLE_flag = 0
-                    rospy.loginfo('[watchdog] Motor stopped - no cmd_vel for 0.5s')
-            else:
-                self.motor_stopped = False
+    def watchdogCB(self, event):
+        """Timer watchdog: force stop motor if no cmd_vel received for 0.5s."""
+        if (rospy.Time.now() - self.last_cmd_vel_time).to_sec() > 0.5:
+            if not self.motor_stopped:
+                self.motor_stopped = True
+                self.trans_x = 0.0
+                self.trans_y = 0.0
+                self.rotat_z = 0.0
+                self.in_place_rot_start = None
+                # Use exact same sending logic as cmdCB, but with zero values
+                output = chr(0x5a) + chr(18) + chr(0x01) + chr(0x01) + \
+                        chr(0) + chr(0) + \
+                        chr(0) + chr(0) + \
+                        chr(0) + chr(0) + \
+                        chr((int(self.kp * 10.0) >> 8) & 0xff) + chr(int(self.kp * 10.0) & 0xff) + \
+                        chr((int(self.ki * 10.0) >> 8) & 0xff) + chr(int(self.ki * 10.0) & 0xff) + \
+                        chr((int(self.kd * 10.0) >> 8) & 0xff) + chr(int(self.kd * 10.0) & 0xff) + \
+                        chr(0x00)
+                outputdata = [0x5a, 0x12, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0d]
+                outputdata[10] = (int(self.kp * 10.0) >> 8) & 0xff
+                outputdata[11] = int(self.kp * 10.0) & 0xff
+                outputdata[12] = (int(self.ki * 10.0) >> 8) & 0xff
+                outputdata[13] = int(self.ki * 10.0) & 0xff
+                outputdata[14] = (int(self.kd * 10.0) >> 8) & 0xff
+                outputdata[15] = int(self.kd * 10.0) & 0xff
+                crc_8 = self.crc_byte(outputdata, len(outputdata) - 1)
+                output += chr(crc_8)
+                while self.serialIDLE_flag:
+                    time.sleep(0.01)
+                self.serialIDLE_flag = 4
+                try:
+                    while self.serial.out_waiting:
+                        pass
+                    self.serial.write(output)
+                except:
+                    rospy.logerr('[watchdog] Stop command send failed')
+                self.serialIDLE_flag = 0
+                rospy.loginfo('[watchdog] Motor stopped - no cmd_vel for 0.5s')
+        else:
+            self.motor_stopped = False
 
 
     ##Subscribe imu call this to get yaw and Vz
