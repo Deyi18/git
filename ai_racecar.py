@@ -143,7 +143,7 @@ class BaseControl:
 
         self.last_cmd_vel_time = rospy.Time.now()
         self.motor_stopped = False
-        self.cmd_vel_watchdog = rospy.Timer(rospy.Duration(0.2), self.watchdogCB)
+        self.cmd_vel_watchdog = rospy.Timer(rospy.Duration(0.1), self.watchdogCB)
 
 
         self.is_send_anger = rospy.get_param('~is_send_anger', 'true')
@@ -264,26 +264,35 @@ class BaseControl:
         self.trans_x = data.linear.x  # *6
         self.trans_y = data.linear.y
         self.rotat_z = data.angular.z
-        # if self.trans_x < 0.1 and self.trans_x > 0:
-        #     self.trans_x = 0.1
-        # if self.trans_x > -0.1 and self.trans_x < 0:
-        #     self.trans_x = -0.1
-        # # Differential drive in-place rotation fix: inject min trans_x when rotating in place
-        if abs(self.trans_x) < 0.15 and abs(self.rotat_z) > 0.01:
-            # Timeout: stop in-place rotation after 3 seconds to prevent endless spinning
-            if self.in_place_rot_start is None:
-                self.in_place_rot_start = rospy.Time.now()
-            
-            self.trans_x = 0.1
-            steering = self.rotat_z * 3.0
-        elif self.is_send_anger == 'true':
+
+        steering = 0.0
+        if self.is_send_anger == 'true':
             self.in_place_rot_start = None
             steering = data.angular.z
         else:
+            # 否则使用阿克曼转向几何公式计算转向角
             self.in_place_rot_start = None
             steering = self.convert_trans_rot_vel_to_steering_angle(self.trans_x, self.rotat_z, self.wheelbase)
 
+        # if abs(self.trans_x) < 0.15 and abs(self.rotat_z) > 0.01:
+        #     # Timeout: stop in-place rotation after 3 seconds to prevent endless spinning
+        #     if self.in_place_rot_start is None:
+        #         self.in_place_rot_start = rospy.Time.now()
+            
+        #     self.trans_x = 0.1
+        #     steering = self.rotat_z * 3.0
+        # elif self.is_send_anger == 'true':
+        #     self.in_place_rot_start = None
+        #     steering = data.angular.z
+        # else:
+        #     self.in_place_rot_start = None
+        #     steering = self.convert_trans_rot_vel_to_steering_angle(self.trans_x, self.rotat_z, self.wheelbase)
 
+        if abs(self.trans_x) < 0.02:
+            self.trans_x = 0.0
+            
+        if abs(steering) < 0.02:
+            steering = 0.0
         # if self.trans_x != 0 or self.rotat_z != 0 :
         #    rospy.loginfo('[base control]->Send cmd_val to car: Vx=%s,Steering=%s',self.trans_x,steering)
         #    rospy.loginfo('[base control]->car current vel: Vx=%s',float(ctypes.c_int16(self.Vx).value/1000.0))
@@ -339,8 +348,8 @@ class BaseControl:
     
 
     def watchdogCB(self, event):
-        """Timer watchdog: force stop motor if no cmd_vel received for 0.15s."""
-        if (rospy.Time.now() - self.last_cmd_vel_time).to_sec() > 0.15:
+        """Timer watchdog: force stop motor if no cmd_vel received for 0.08s."""
+        if (rospy.Time.now() - self.last_cmd_vel_time).to_sec() > 0.08:
             if not self.motor_stopped:
                 self.motor_stopped = True
                 self.trans_x = 0.0
