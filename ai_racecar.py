@@ -270,7 +270,7 @@ class BaseControl:
             self.in_place_rot_start = None
             steering = data.angular.z
         else:
-            # 否则使用阿克曼转向几何公式计算转向角
+
             self.in_place_rot_start = None
             steering = self.convert_trans_rot_vel_to_steering_angle(self.trans_x, self.rotat_z, self.wheelbase)
 
